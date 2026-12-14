@@ -6,6 +6,7 @@ All portfolio text lives in `js/content.js`. Edit it by hand, or use `/admin.htm
 `js/content.js`). The CV source is `cv/cv.html`; regenerate the PDF with Chrome's
 print-to-PDF into `files/CV_Shafal_Bhatta.pdf`.
 
-## Admin with MongoDB (live editing + picture upload)
+## Admin with live editing (Cloudflare Worker, free)
 
-See `server/README.md`. After deploying the API, set `window.PORTFOLIO_API` in `js/config.js`.
+`worker/` is a Cloudflare Worker + KV store that holds the content, admin login and uploaded pictures.
+See `worker/README.md` for setup, then set `window.PORTFOLIO_API` in `js/config.js`.

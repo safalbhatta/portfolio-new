@@ -1,0 +1,16 @@
+name = "portfolio-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Free: one KV namespace holds the site content, uploaded pictures and login rate-limit counters.
+# `wrangler deploy` creates it automatically on first deploy.
+[[kv_namespaces]]
+binding = "PORTFOLIO"
+
+[vars]
+# Sites allowed to call this API from a browser (comma separated)
+ALLOWED_ORIGINS = "https://shafalbhatta.com.np,https://www.shafalbhatta.com.np"
+
+# Secrets (set with `npx wrangler secret put ...`, never committed):
+#   ADMIN_PASSWORD  – your admin login password (10+ characters)
+#   JWT_SECRET      – long random string (32+ characters)
