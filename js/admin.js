@@ -45,7 +45,7 @@
     ] },
     projects: { title: 'Projects', lead: 'Featured projects shown as cards with a details dialog. Only add GitHub/demo links that exist and are public.', type: 'list', itemTitle: 'title', fields: [
       { key: 'title', label: 'Title' }, { key: 'id', label: 'ID (no spaces, e.g. school-erp)' },
-      { key: 'category', label: 'Category' }, { key: 'type', label: 'Type', type: T.select, options: [['internship', 'Internship work'], ['project', 'Personal / academic project']] },
+      { key: 'category', label: 'Category' }, { key: 'type', label: 'Type', type: T.select, options: [['internship', 'Internship work'], ['project', 'Full-stack project'], ['college', 'College project']] },
       { key: 'company', label: 'Company (optional)' },
       { key: 'summary', label: 'Description', type: T.area },
       { key: 'stack', label: 'Technology stack (comma separated)', type: T.csv },

@@ -157,8 +157,8 @@ window.PORTFOLIO_CONTENT = {
     {
       "id": "safechat",
       "title": "SafeChat: ML-Based Messaging Platform",
-      "category": "Full-Stack Development | Machine Learning | NLP",
-      "type": "project",
+      "category": "College Project | Full-Stack Development | Machine Learning | NLP",
+      "type": "college",
       "company": "",
       "summary": "An intelligent real-time messaging platform integrating Machine Learning and Natural Language Processing to classify messages into normal, spam, abusive, and hateful categories.",
       "stack": ["React", "Node.js", "Express.js", "Socket.IO", "MongoDB", "Python", "Sentence-BERT", "Logistic Regression"],

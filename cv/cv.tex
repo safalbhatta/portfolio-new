@@ -1,0 +1,86 @@
+% CV — same LaTeX layout as the previous CV (Computer Modern, small-caps sections, ruled education table).
+% Build: pdflatex cv.tex  → copy cv.pdf to ../files/CV_Shafal_Bhatta.pdf
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=0.25in,right=0.25in,top=0.3in,bottom=0.3in]{geometry}
+\usepackage{tabularx}
+\usepackage{pifont}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.05}
+
+\newcommand{\sect}[1]{\vspace{5pt}{\large\scshape #1}\par\vspace{-6pt}\rule{\linewidth}{0.4pt}\par\vspace{1pt}}
+\newcommand{\entry}[2]{\textbf{#1}\hfill\textit{#2}\par\vspace{-5pt}}
+\newenvironment{bul}{\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parskip}{0pt}}{\end{itemize}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\textbf{Shafal Bhatta}}\\[3pt]
+  Software Developer\\[1pt]
+  Bachelor of Computer Engineering\\[1pt]
+  Everest Engineering College, Sanepa, Lalitpur (Pokhara University)\\[1pt]
+  Kathmandu, Nepal\\[4pt]
+  \ding{37}\ +977-9702284145 \quad $|$ \quad \ding{41}\ safalbhatta1@gmail.com \quad $|$ \quad \href{https://github.com/safalbhatta}{github.com/safalbhatta}\\[1pt]
+  \href{https://linkedin.com/in/safalbhatta}{linkedin.com/in/safalbhatta} \quad $|$ \quad \href{https://shafalbhatta.com.np}{shafalbhatta.com.np}
+\end{center}
+
+\vspace{-4pt}\rule{\linewidth}{0.4pt}\par\vspace{2pt}
+Computer Engineering student and Software Developer with practical experience in backend development through an internship at Aslenix Tech and Solution Pvt.\ Ltd. Experienced in developing REST APIs, database-driven applications, and backend services using NestJS, Node.js, Prisma ORM, PostgreSQL, and MongoDB. Also has hands-on frontend and full-stack development experience with React, along with project experience in Machine Learning and NLP.
+
+\sect{Technical Skills}
+\textbf{Backend:} NestJS, Node.js, Express.js, TypeScript, REST API Development, JWT Authentication\par\vspace{2pt}
+\textbf{Frontend:} React, React Native, Expo, JavaScript, HTML, CSS\par\vspace{2pt}
+\textbf{Databases \& ORM:} PostgreSQL, MongoDB, Prisma ORM, Mongoose, SQL\par\vspace{2pt}
+\textbf{ML \& AI:} Python, scikit-learn, Sentence-BERT, Logistic Regression, Natural Language Processing\par\vspace{2pt}
+\textbf{Tools \& Testing:} Git, GitHub, Postman, Jest, VS Code
+
+\sect{Professional Experience}
+\entry{Backend Developer Intern, Aslenix Tech and Solution Pvt.\ Ltd.}{May 2026 -- August 2026}
+\textit{Buddhanagar, Kathmandu, Nepal}\par\vspace{-3pt}
+\begin{bul}
+  \item Developed and maintained REST APIs using NestJS and TypeScript for a School ERP / Student Information System
+  \item Worked with Prisma ORM and PostgreSQL for database operations and relational data management
+  \item Built student information and document management features: upload, listing, download, and deletion APIs using Multer, with JPG/PNG/PDF validation and a 5 MB limit
+  \item Wrote Jest unit tests for the Dashboard, Documents, and Guardians modules, working toward 100\% coverage; performed manual API testing
+  \item Worked on database indexing, query optimization, in-memory caching, and response compression
+  \item Applied rate limiting and Helmet for security improvements
+\end{bul}
+
+\sect{Projects}
+\entry{School ERP / Student Information System}{NestJS / PostgreSQL (Internship)}
+\begin{bul}
+  \item Backend contributions to student and document management APIs, testing, caching, and security improvements
+\end{bul}
+\vspace{-2pt}
+\entry{Pharmacy POS --- Pharmacy Management System}{Spring Boot / MySQL}
+\begin{bul}
+  \item Pharmacy point-of-sale and management application covering inventory, batch tracking, billing, and sales
+  \item Built admin dashboard statistics, monthly sales and expense charts (Chart.js), and an email-based account activation and password-reset flow
+\end{bul}
+\vspace{-2pt}
+\entry{Restaurant Management System}{MERN Stack}
+\begin{bul}
+  \item Full-stack app for users, menu items, categories, and orders with React frontend and Express/MongoDB backend
+  \item Implemented REST APIs, JWT authentication, and bcrypt password hashing
+\end{bul}
+\vspace{-2pt}
+\entry{SafeChat --- ML-Based Messaging Platform}{College Project / React, Socket.IO, Python}
+\begin{bul}
+  \item Real-time messaging platform that classifies messages as normal, spam, abusive, or hateful
+  \item Uses Sentence-BERT embeddings (all-MiniLM-L6-v2) with a Logistic Regression classifier
+\end{bul}
+
+\sect{Education}
+\begin{tabularx}{\linewidth}{|c|X|X|c|}
+  \hline
+  Year & Degree & Institute & Result \\ \hline
+  \centering 2022--2026 & B.E. Computer Engineering & Everest Engineering College, Sanepa & Running \\ \hline
+  2021 & +2 Science & Valmiki Shiksha Sadan, Bharatpur & GPA: 3.2 \\ \hline
+  2020 & SEE & Sanskriti Sadan Secondary School & GPA: 3.95 \\ \hline
+\end{tabularx}
+
+\end{document}

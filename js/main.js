@@ -147,7 +147,7 @@
   }
 
   function renderProjects() {
-    const label = { internship: 'Internship work', project: 'Personal / academic project' };
+    const label = { internship: 'Internship work', project: 'Full-stack project', college: 'College project' };
     const icon = { 'school-erp': 'fa-school', 'pharmacy-pos': 'fa-prescription-bottle-medical', 'restaurant-management': 'fa-utensils', safechat: 'fa-comments' };
     const cards = list(C.projects).map((p, i) => `
       <article class="project-card reveal">
@@ -267,7 +267,7 @@
   }
 
   // ---------- mount ----------
-  $('#main').innerHTML = renderHero() + renderAbout() + renderExperience() + renderProjects() + renderSkills() + renderEducation() + renderContact();
+  $('#main').innerHTML = [renderHero(), renderAbout(), renderExperience(), renderProjects(), renderSkills(), renderEducation(), renderContact()].join('');
   $('#siteFooter').innerHTML = renderFooter();
   $('#webBg').innerHTML = webSvg('bg-web bg-web-a', 400, 400, 390) + webSvg('bg-web bg-web-b', 400, 400, 390);
   $('#logoText').textContent = (P.name || '').toUpperCase();
@@ -285,7 +285,7 @@
   function openProject(i) {
     const p = list(C.projects)[i];
     if (!p) return;
-    const typeLabel = p.type === 'internship' ? 'Internship work' : 'Personal / academic project';
+    const typeLabel = { internship: 'Internship work', college: 'College project' }[p.type] || 'Full-stack project';
     const imgs = list(p.images).filter(Boolean);
     dlg.innerHTML = `
       <div class="dlg-inner">
@@ -350,6 +350,14 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   onScroll();
+
+
+  // card spotlight follows the pointer
+  $$('.project-card').forEach((card) => card.addEventListener('pointermove', (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  }));
 
   // ---------- web swipe transition ----------
   const strand = $('#webStrand'), strandPath = $('#strandPath'), wipe = $('#webWipe');
