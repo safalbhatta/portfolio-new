@@ -414,4 +414,7 @@
     document.body.classList.toggle('no-scroll', open);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+  // contact form (Formspree) — the form exists only after rendering, so init it here
+  if (typeof window.formspree === 'function') window.formspree('initForm', { formElement: '#contactForm', formId: 'xzdyrebr' });
 })();

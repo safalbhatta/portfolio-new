@@ -6,12 +6,46 @@
 (function () {
   'use strict';
   const app = document.getElementById('app');
-  const AUTH_KEY = 'portfolio_admin_auth', DRAFT_KEY = 'portfolio_draft', SESSION = 'portfolio_admin_session';
+  const AUTH_KEY = 'portfolio_admin_auth', DRAFT_KEY = 'portfolio_draft', SESSION = 'portfolio_admin_session', TOKEN_KEY = 'portfolio_admin_token';
+  const API = (window.PORTFOLIO_API || '').replace(/\/$/, '');
+  let dirty = false;
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function toast(msg) { const t = el(`<div class="toast" role="status">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+  // ---------- API (MongoDB backend) ----------
+  const token = () => sessionStorage.getItem(TOKEN_KEY);
+  async function api(path, opts = {}) {
+    const res = await fetch(API + path, { ...opts, headers: { ...(opts.headers || {}), ...(token() ? { Authorization: 'Bearer ' + token() } : {}) } });
+    if (res.status === 401 && path !== '/api/login') { sessionStorage.removeItem(TOKEN_KEY); start(); throw new Error('Session expired. Please sign in again.'); }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
+    return body;
+  }
+  // shrink big photos in the browser before upload (keeps files well under the 4 MB limit)
+  function shrink(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return Promise.resolve(file);
+    return new Promise((resolve) => {
+      const img = new Image(); const u = URL.createObjectURL(file);
+      img.onload = () => {
+        const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob((b) => { URL.revokeObjectURL(u); resolve(b ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.88);
+      };
+      img.onerror = () => { URL.revokeObjectURL(u); resolve(file); };
+      img.src = u;
+    });
+  }
+  async function uploadFile(file) {
+    if (file.size > 12 * 1024 * 1024) throw new Error('File is too large');
+    const f = await shrink(file);
+    const fd = new FormData(); fd.append('file', f, f.name);
+    const { url } = await api('/api/upload', { method: 'POST', body: fd });
+    return API + url;
+  }
 
   // ---------- password (PBKDF2, stored hashed in this browser) ----------
   const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -23,7 +57,7 @@
   const getAuth = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY)); } catch (e) { return null; } };
 
   // ---------- editor schema ----------
-  const T = { text: 'text', area: 'area', lines: 'lines', csv: 'csv', paras: 'paras', select: 'select', list: 'list' };
+  const T = { image: 'image', text: 'text', area: 'area', lines: 'lines', csv: 'csv', paras: 'paras', select: 'select', list: 'list' };
   const SCHEMA = {
     profile: { title: 'Profile', lead: 'Name, headline, introduction and contact links.', type: 'object', fields: [
       { key: 'name', label: 'Full name' }, { key: 'headline', label: 'Headline (big hero title)' },
@@ -32,7 +66,7 @@
       { key: 'pillars', label: 'Hero highlights (one per line, up to 3)', type: T.lines },
       { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' }, { key: 'location', label: 'Location' },
       { key: 'github', label: 'GitHub URL' }, { key: 'linkedin', label: 'LinkedIn URL' }, { key: 'twitter', label: 'Twitter URL' },
-      { key: 'cv', label: 'CV file path', help: 'Default: files/CV_Shafal_Bhatta.pdf' }, { key: 'photo', label: 'Photo path' }
+      { key: 'cv', label: 'CV (PDF) — path or uploaded file', type: T.image, accept: 'application/pdf', help: 'Default: files/CV_Shafal_Bhatta.pdf' }, { key: 'photo', label: 'Profile photo', type: T.image, accept: 'image/jpeg,image/png,image/webp' }
     ] },
     about: { title: 'About', lead: 'Paragraphs (separate with a blank line) and quick facts.', type: 'object', fields: [
       { key: 'paragraphs', label: 'Paragraphs', type: T.paras },
@@ -53,7 +87,7 @@
       { key: 'contributions', label: 'My contributions (one per line)', type: T.lines },
       { key: 'note', label: 'Note (e.g. confidentiality)', type: T.area },
       { key: 'github', label: 'GitHub URL (empty = hidden)' }, { key: 'demo', label: 'Live demo URL (empty = hidden)' },
-      { key: 'images', label: 'Screenshot paths (one per line, e.g. assets/images/pos-1.png)', type: T.lines }
+      { key: 'images', label: 'Screenshots (one URL per line)', type: T.lines, upload: true }
     ] },
     otherProjects: { title: 'More work', lead: 'Smaller projects shown below the featured ones.', type: 'list', itemTitle: 'title', fields: [
       { key: 'title', label: 'Title' }, { key: 'description', label: 'Description' }, { key: 'tags', label: 'Tags (comma separated)', type: T.csv }, { key: 'demo', label: 'Live demo URL' }
@@ -69,7 +103,24 @@
 
   // ---------- field builders ----------
   let draft, onChange = () => {};
-  function save() { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); onChange(); }
+  function save() { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); dirty = true; const b = document.getElementById('dirtyBadge'); if (b) b.hidden = false; onChange(); }
+
+  async function saveRemote() {
+    await api('/api/content', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: draft }) });
+    localStorage.removeItem(DRAFT_KEY); dirty = false;
+    const b = document.getElementById('dirtyBadge'); if (b) b.hidden = true;
+  }
+
+  function uploadButton(accept, onDone) {
+    const b = el(`<label class="btn small" style="cursor:pointer;margin:-.3rem 0 1rem">⬆ Upload<input type="file" accept="${esc(accept || '')}" hidden></label>`);
+    b.querySelector('input').onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      toast('Uploading…');
+      try { onDone(await uploadFile(f)); toast('Uploaded ✓'); } catch (err) { toast(err.message); }
+      e.target.value = '';
+    };
+    return b;
+  }
 
   function inputFor(field, obj) {
     const v = obj[field.key];
@@ -77,15 +128,31 @@
     const wrap = el(`<div><label class="f" for="${id}">${esc(field.label)}</label></div>`);
     const set = (val) => { obj[field.key] = val; save(); };
     let ctl;
+    if (field.type === T.image) {
+      const isImg = (field.accept || '').startsWith('image');
+      const box = el(`<div class="imgfield"><input type="text" id="${id}" value="${esc(v)}">${isImg ? '<img class="thumb" alt="" hidden>' : ''}</div>`);
+      const inp = box.querySelector('input'), th = box.querySelector('.thumb');
+      const showThumb = () => { if (th) { th.src = inp.value; th.hidden = !inp.value; } };
+      inp.oninput = () => { set(inp.value); showThumb(); };
+      showThumb();
+      if (API) box.appendChild(uploadButton(field.accept, (url) => { inp.value = url; set(url); showThumb(); }));
+      wrap.appendChild(box);
+      if (field.help) wrap.appendChild(el(`<small class="help">${esc(field.help)}</small>`));
+      return wrap;
+    }
     switch (field.type) {
       case T.area: ctl = el(`<textarea id="${id}">${esc(v)}</textarea>`); ctl.oninput = () => set(ctl.value); break;
-      case T.lines: ctl = el(`<textarea id="${id}">${esc((v || []).join('\n'))}</textarea>`); ctl.oninput = () => set(ctl.value.split('\n').map((s) => s.trim()).filter(Boolean)); break;
+      case T.lines:
+        ctl = el(`<textarea id="${id}">${esc((v || []).join('\n'))}</textarea>`);
+        ctl.oninput = () => set(ctl.value.split('\n').map((s) => s.trim()).filter(Boolean));
+        if (field.upload && API) { wrap.appendChild(ctl); wrap.appendChild(uploadButton('image/jpeg,image/png,image/webp', (url) => { ctl.value = (ctl.value.trim() ? ctl.value.trim() + '\n' : '') + url; ctl.oninput(); })); ctl = null; }
+        break;
       case T.paras: ctl = el(`<textarea id="${id}" style="min-height:220px">${esc((v || []).join('\n\n'))}</textarea>`); ctl.oninput = () => set(ctl.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean)); break;
       case T.csv: ctl = el(`<input type="text" id="${id}" value="${esc((v || []).join(', '))}">`); ctl.oninput = () => set(ctl.value.split(',').map((s) => s.trim()).filter(Boolean)); break;
       case T.select: ctl = el(`<select id="${id}">${field.options.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`); ctl.onchange = () => set(ctl.value); break;
       default: ctl = el(`<input type="text" id="${id}" value="${esc(v)}">`); ctl.oninput = () => set(ctl.value);
     }
-    wrap.appendChild(ctl);
+    if (ctl) wrap.appendChild(ctl);
     if (field.help) wrap.appendChild(el(`<small class="help">${esc(field.help)}</small>`));
     return wrap;
   }
@@ -153,6 +220,25 @@
   }
 
   // ---------- views ----------
+  function apiLoginView() {
+    app.innerHTML = `
+    <div class="center"><form class="card" id="authForm">
+      <h1>Admin login</h1>
+      <p>Enter your admin password to edit the website.</p>
+      <label class="f" for="pw">Password</label>
+      <input type="password" id="pw" autocomplete="current-password" required />
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn primary" type="submit">Sign in</button>
+      <a class="btn" href="index.html" style="margin-left:.4rem">View site</a>
+    </form></div>`;
+    const form = document.getElementById('authForm'), err = document.getElementById('err');
+    form.onsubmit = async (e) => {
+      e.preventDefault(); err.textContent = '';
+      try { const { token: t } = await api('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: form.pw.value }) }); sessionStorage.setItem(TOKEN_KEY, t); start(); }
+      catch (e2) { err.textContent = e2.message || 'Could not sign in'; }
+    };
+  }
+
   function authView(mode) {
     const setup = mode === 'setup';
     app.innerHTML = `
@@ -195,18 +281,21 @@
         <h2>Portfolio admin</h2>
         ${TABS.map((t) => `<button class="tab ${t === tab ? 'on' : ''}" data-tab="${t}">${t === 'publish' ? 'Save & publish' : SCHEMA[t].title}</button>`).join('')}
         <div class="grow"></div>
-        <a class="btn small" href="index.html?preview=1" target="_blank" rel="noopener">Preview draft ↗</a>
+        ${API ? '<button class="btn primary small" id="saveSite">Save to website</button><span class="pill" id="dirtyBadge" ' + (dirty ? '' : 'hidden') + '>Unsaved changes</span>' : ''}
+        <a class="btn small" href="index.html?preview=1" target="_blank" rel="noopener" style="margin-top:.4rem">Preview draft ↗</a>
         <button class="btn small" id="logout" style="margin-top:.4rem">Sign out</button>
       </aside>
       <main id="panel"></main>
     </div>`;
     app.querySelectorAll('.tab').forEach((b) => (b.onclick = () => editorView(b.dataset.tab)));
-    document.getElementById('logout').onclick = () => { sessionStorage.removeItem(SESSION); start(); };
+    document.getElementById('logout').onclick = () => { sessionStorage.removeItem(SESSION); sessionStorage.removeItem(TOKEN_KEY); start(); };
+    const saveBtn = document.getElementById('saveSite');
+    if (saveBtn) saveBtn.onclick = async () => { saveBtn.disabled = true; try { await saveRemote(); toast('Saved. The website is updated.'); } catch (e) { toast(e.message); } saveBtn.disabled = false; };
     const panel = document.getElementById('panel');
 
     if (tab === 'publish') { publishView(panel); return; }
     const s = SCHEMA[tab];
-    panel.appendChild(el(`<div><h1>${esc(s.title)}</h1><p class="lead">${esc(s.lead)}</p><div class="warn">Changes save automatically as a <strong>draft in this browser</strong>. Use “Preview draft” to check, then “Save &amp; publish” to make them live.</div></div>`));
+    panel.appendChild(el(`<div><h1>${esc(s.title)}</h1><p class="lead">${esc(s.lead)}</p><div class="warn">${API ? 'Edits are kept as a draft in this browser until you click <strong>Save to website</strong> (left menu). Use “Preview draft” to check first.' : 'Changes save automatically as a <strong>draft in this browser</strong>. Use “Preview draft” to check, then “Save &amp; publish” to make them live.'}</div></div>`));
     const box = el('<div class="panel"></div>');
     if (s.type === 'object') { draft[tab] = draft[tab] || {}; box.appendChild(fieldsEditor(s.fields, draft[tab])); }
     else { draft[tab] = draft[tab] || []; box.appendChild(listEditor(s, draft[tab])); }
@@ -214,6 +303,25 @@
   }
 
   function publishView(panel) {
+    if (API) {
+      panel.innerHTML = `
+        <h1>Save to website</h1>
+        <p class="lead">Changes are stored in your MongoDB database and appear on the live site the next time it loads.</p>
+        <div class="panel"><div class="bar"><button class="btn primary" id="saveNow">Save to website</button><span id="saveStatus" class="pill" role="status"></span></div>
+        <p class="lead" style="margin:0">Tip: use “Preview draft” first. Pictures are uploaded straight to the database when you pick them.</p></div>
+        <div class="panel"><h3 style="margin-bottom:.6rem">Backup &amp; restore</h3>
+        <div class="bar"><button class="btn" id="dl">Download content.js</button>
+        <label class="btn" style="cursor:pointer">Import content.js / JSON<input type="file" id="imp" accept=".js,.json" hidden></label>
+        <button class="btn danger" id="reset">Discard unsaved changes</button></div></div>`;
+      document.getElementById('saveNow').onclick = async () => { const s = document.getElementById('saveStatus'); s.textContent = 'Saving…'; try { await saveRemote(); s.textContent = 'Saved ✓'; toast('Saved. The website is updated.'); } catch (e) { s.textContent = e.message; } };
+      document.getElementById('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([serialize()], { type: 'text/javascript' })); a.download = 'content.js'; a.click(); };
+      document.getElementById('reset').onclick = async () => { if (!confirm('Discard unsaved changes and reload from the website?')) return; localStorage.removeItem(DRAFT_KEY); dirty = false; await start(); };
+      document.getElementById('imp').onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try { const txt = await f.text(); const mm = txt.match(/PORTFOLIO_CONTENT\s*=\s*([\s\S]*?);?\s*$/); const obj = JSON.parse(mm ? mm[1] : txt); if (!obj.profile || !obj.projects) throw new Error('bad'); draft = obj; save(); toast('Imported — click Save to website to publish it'); } catch (err) { toast('Could not read that file'); }
+      };
+      return;
+    }
     const saved = JSON.parse(localStorage.getItem('portfolio_publish_cfg') || '{}');
     panel.innerHTML = `
       <h1>Save &amp; publish</h1>
@@ -258,8 +366,18 @@
     };
   }
 
-  function start() {
-    draft = (() => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { return null; } })() || clone(window.PORTFOLIO_CONTENT || {});
+  async function start() {
+    const local = (() => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { return null; } })();
+    if (API) {
+      if (!token()) return apiLoginView();
+      try {
+        const remote = (await api('/api/content')).content;
+        draft = local || remote || clone(window.PORTFOLIO_CONTENT || {});
+        dirty = !!local;
+      } catch (e) { return apiLoginView(); }
+      return editorView('profile');
+    }
+    draft = local || clone(window.PORTFOLIO_CONTENT || {});
     const a = getAuth();
     if (!a) return authView('setup');
     if (sessionStorage.getItem(SESSION) !== '1') return authView('login');
