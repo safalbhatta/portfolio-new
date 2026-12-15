@@ -11,10 +11,49 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="css/style.css?v=3" />
-  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="css/style.css?v=6" />
+  <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('portfolio_theme');if(t==='doom'||t==='spider')document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+  <radialGradient id="sp-skin" cx=".38" cy=".28" r=".95"><stop offset="0" stop-color="#ff5a66"/><stop offset=".5" stop-color="#d21425"/><stop offset="1" stop-color="#6e0813"/></radialGradient>
+  <linearGradient id="sp-lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd3d8"/></linearGradient>
+  <linearGradient id="dm-hood" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#2f8a52"/><stop offset=".45" stop-color="#145a30"/><stop offset="1" stop-color="#061a0e"/></linearGradient>
+  <linearGradient id="dm-metal" x1="0" y1="0" x2="1" y2=".2"><stop offset="0" stop-color="#8a968f"/><stop offset=".3" stop-color="#f4f7f4"/><stop offset=".55" stop-color="#b9c4bd"/><stop offset="1" stop-color="#6f7c75"/></linearGradient>
+  <radialGradient id="dm-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient>
+  <clipPath id="sp-clip"><path d="M32 3.5C46.5 3.5 55.5 14.5 55.5 29.5C55.5 45.5 46 60.5 32 60.5C18 60.5 8.5 45.5 8.5 29.5C8.5 14.5 17.5 3.5 32 3.5Z"/></clipPath>
+  
+  <symbol id="ic-spider" viewBox="0 0 64 64">
+    <path d="M32 3.5C46.5 3.5 55.5 14.5 55.5 29.5C55.5 45.5 46 60.5 32 60.5C18 60.5 8.5 45.5 8.5 29.5C8.5 14.5 17.5 3.5 32 3.5Z" fill="url(#sp-skin)"/>
+    <g clip-path="url(#sp-clip)" fill="none" stroke="#14020a" stroke-linecap="round" stroke-width=".95" opacity=".9"><path d="M32 24L88.4 44.5M32 24L81.7 57.6M32 24L72.1 68.6M32 24L60.2 77.0M32 24L46.5 82.2M32 24L32.0 84.0M32 24L17.5 82.2M32 24L3.8 77.0M32 24L-8.1 68.6M32 24L-17.7 57.6M32 24L-24.4 44.5M32 24L-24.4 3.5M32 24L-17.7 -9.6M32 24L-8.1 -20.6M32 24L3.8 -29.0M32 24L17.5 -34.2M32 24L32.0 -36.0M32 24L46.5 -34.2M32 24L60.2 -29.0M32 24L72.1 -20.6M32 24L81.7 -9.6M32 24L88.4 3.5"/><path d="M40.9 22.4Q39.8 23.9 40.9 25.3Q39.5 26.3 40.1 27.9Q38.4 28.5 38.5 30.3Q36.7 30.2 36.2 31.9Q34.5 31.4 33.6 32.9Q32.1 31.8 30.7 32.9Q29.7 31.5 28.1 32.1Q27.5 30.4 25.7 30.5Q25.8 28.7 24.1 28.2Q24.6 26.5 23.1 25.6Q24.2 24.1 23.1 22.7M48.7 21.0Q46.8 23.7 48.8 26.4Q46.1 28.3 47.3 31.5Q44.1 32.5 44.2 35.8Q40.9 35.8 40.0 39.0Q36.8 38.0 35.0 40.7Q32.3 38.8 29.6 40.8Q27.7 38.1 24.5 39.3Q23.5 36.1 20.2 36.2Q20.2 32.9 17.0 32.0Q18.0 28.8 15.3 27.0Q17.2 24.3 15.2 21.6M57.6 19.5Q54.6 23.6 57.7 27.6Q53.6 30.6 55.4 35.4Q50.5 37.0 50.7 42.1Q45.6 42.0 44.2 47.0Q39.4 45.4 36.5 49.6Q32.4 46.6 28.4 49.7Q25.4 45.6 20.6 47.4Q19.0 42.5 13.9 42.7Q14.0 37.6 9.0 36.2Q10.6 31.4 6.4 28.5Q9.4 24.4 6.3 20.4M67.5 17.7Q63.3 23.5 67.6 29.0Q61.9 33.1 64.4 39.8Q57.6 41.9 57.9 49.0Q50.8 49.0 48.9 55.8Q42.2 53.6 38.3 59.5Q32.5 55.3 27.0 59.6Q22.9 53.9 16.2 56.4Q14.1 49.6 7.0 49.9Q7.0 42.8 0.2 40.9Q2.4 34.2 -3.5 30.3Q0.7 24.5 -3.6 19.0M78.3 15.8Q72.8 23.3 78.5 30.5Q71.1 35.9 74.2 44.6Q65.5 47.4 65.8 56.6Q56.6 56.6 54.1 65.5Q45.3 62.6 40.2 70.3Q32.7 64.8 25.5 70.5Q20.1 63.1 11.4 66.2Q8.6 57.5 -0.6 57.8Q-0.6 48.6 -9.5 46.1Q-6.6 37.3 -14.3 32.2Q-8.8 24.7 -14.5 17.5"/></g>
+    <path d="M32 3.5C46.5 3.5 55.5 14.5 55.5 29.5C55.5 45.5 46 60.5 32 60.5C18 60.5 8.5 45.5 8.5 29.5C8.5 14.5 17.5 3.5 32 3.5Z" fill="none" stroke="#3a0209" stroke-width="1.6"/>
+    <path d="M12.2 26.5C18.5 21.6 28 24.6 31 33.2C27 38.2 17.6 37.6 13.2 32.4C11.9 30.5 11.6 28.5 12.2 26.5Z" fill="url(#sp-lens)" stroke="#0a0204" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M51.8 26.5C45.5 21.6 36 24.6 33 33.2C37 38.2 46.4 37.6 50.8 32.4C52.1 30.5 52.4 28.5 51.8 26.5Z" fill="url(#sp-lens)" stroke="#0a0204" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M16 27.2C20 25.2 25.5 26.4 28 30" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M48 27.2C44 25.2 38.5 26.4 36 30" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M20 8C26 4.6 36 4.6 44 8" fill="none" stroke="#ff9aa2" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  
+  <symbol id="ic-doom" viewBox="0 0 64 64">
+    <path d="M32 1.5C44.5 1.5 53.5 11.5 54.5 26C55.4 38 58.5 48 63 58.5C53 55.8 46 60.5 32 62.5C18 60.5 11 55.8 1 58.5C5.5 48 8.6 38 9.5 26C10.5 11.5 19.5 1.5 32 1.5Z" fill="url(#dm-hood)" stroke="#031109" stroke-width="1.2"/>
+    <path d="M16 20C21 12 26 7 32 5.5M48 20C43 12 38 7 32 5.5M10 44C12 52 11 56 6 58M54 44C52 52 53 56 58 58" fill="none" stroke="#6fe08f" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M32 9.5C41.5 9.5 48 17.5 48 29C48 42.5 41.5 54 32 57.5C22.5 54 16 42.5 16 29C16 17.5 22.5 9.5 32 9.5Z" fill="#020a05"/>
+    <path d="M32 9.5C41.5 9.5 48 17.5 48 29C48 42.5 41.5 54 32 57.5C22.5 54 16 42.5 16 29C16 17.5 22.5 9.5 32 9.5Z" fill="none" stroke="#5CF03A" stroke-opacity=".55" stroke-width=".9"/>
+    <path d="M32 13C39.2 13 44.3 19.6 44.3 29.2C44.3 40.6 39.2 50 32 53C24.8 50 19.7 40.6 19.7 29.2C19.7 19.6 24.8 13 32 13Z" fill="url(#dm-metal)" stroke="#3a443e" stroke-width=".9"/>
+    <path d="M32 13C28 16 26 22 26 30C26 40 28 48 32 53" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.1"/>
+    <path d="M21.5 26.4L30.4 28.8L32 28L33.6 28.8L42.5 26.4L42.2 29.4L33.6 31.6L32 30.8L30.4 31.6L21.8 29.4Z" fill="#3d4741"/>
+    <circle class="dm-eye" cx="26.6" cy="30.2" r="4.6" fill="url(#dm-glow)"/><circle class="dm-eye" cx="37.4" cy="30.2" r="4.6" fill="url(#dm-glow)"/>
+    <path d="M23 29.3L30 31.4L29.6 33.4L23.2 31.6Z" fill="#150404"/><path d="M41 29.3L34 31.4L34.4 33.4L40.8 31.6Z" fill="#150404"/>
+    <path class="dm-eye" d="M24.3 30.3L29 31.6L28.8 32.4L24.4 31.2Z" fill="#ff4a34"/><path class="dm-eye" d="M39.7 30.3L35 31.6L35.2 32.4L39.6 31.2Z" fill="#ff4a34"/>
+    <path d="M32 31L34.4 41.5L32 43.6L29.6 41.5Z" fill="#7d8a83"/><path d="M32 31L34.4 41.5L32 43.6Z" fill="#5d6963"/>
+    <path d="M26.2 47L37.8 47L36.6 49.6L27.4 49.6Z" fill="#101712"/>
+    <path d="M29 47.4V49.4M32 47.4V49.4M35 47.4V49.4" stroke="#8a968f" stroke-width=".7"/>
+    <circle cx="22.8" cy="37" r="1" fill="#59655e"/><circle cx="41.2" cy="37" r="1" fill="#59655e"/><circle cx="23.6" cy="43" r=".8" fill="#59655e"/><circle cx="40.4" cy="43" r=".8" fill="#59655e"/>
+    <path d="M4 58.5C14 56 20 59.5 32 61C44 59.5 50 56 60 58.5" fill="none" stroke="#5CF03A" stroke-opacity=".5" stroke-width=".9"/>
+  </symbol>
+  
+</defs></svg>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" id="scrollProgress"></div>
   <div class="web-bg" id="webBg" aria-hidden="true"></div>
@@ -23,6 +62,14 @@
     <nav class="navbar" aria-label="Main">
       <a href="#home" class="logo" aria-label="Home"><span class="logo-mark" aria-hidden="true"></span><span id="logoText"></span></a>
       <ul class="nav-links" id="navLinks"></ul>
+      <div class="nav-tools">
+        <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true" aria-label="Sound effects: on" title="Sound effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5v5h3.6l4.9 4V5.5l-4.9 4z" fill="currentColor"/><path class="sw" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="sx" d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="theme-switch" id="themeSwitch" role="radiogroup" aria-label="Choose theme" data-active="spider">
+          <span class="ts-thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" data-theme-set="spider" aria-checked="true" aria-label="Spider-Man theme" title="Spider-Man"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-spider"/></svg></button>
+          <button type="button" role="radio" data-theme-set="doom" aria-checked="false" aria-label="Doctor Doom theme" title="Doctor Doom"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-doom"/></svg></button>
+        </div>
+      </div>
       <a href="#contact" class="nav-cta" id="navCta">Get in touch <i class="fas fa-arrow-right"></i></a>
       <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </nav>
@@ -34,15 +81,18 @@
   <!-- Spider-web swipe layer -->
   <svg class="web-strand" id="webStrand" aria-hidden="true"><path id="strandPath" d="" /></svg>
   <div class="web-wipe" id="webWipe" aria-hidden="true"></div>
+  <div class="theme-fx" id="themeFx" aria-hidden="true"></div>
   <nav class="slide-dots" id="slideDots" aria-label="Sections"></nav>
   <button class="web-shooter" id="webShooter" aria-label="Swipe to next section">
-    <span class="hand" aria-hidden="true">🤟</span>
+    <span class="hand" aria-hidden="true"><svg class="hand-ic ic-s" viewBox="0 0 64 64"><use href="#ic-spider"/></svg><svg class="hand-ic ic-d" viewBox="0 0 64 64"><use href="#ic-doom"/></svg></span>
     <span class="shooter-label" id="shooterLabel">Swing to next</span>
   </button>
 
-  <script src="js/config.js?v=4"></script>
-  <script src="js/content.js?v=3"></script>
-  <script src="js/boot.js?v=3"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/content.js?v=6"></script>
+  <script src="js/sound.js?v=6"></script>
+  <script src="js/theme.js?v=6"></script>
+  <script src="js/boot.js?v=6"></script>
   <script>window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };</script>
   <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
 </body>

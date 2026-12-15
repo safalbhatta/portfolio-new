@@ -329,6 +329,10 @@
   const shooter = $('#webShooter'), shooterLabel = $('#shooterLabel');
   let current = 0;
 
+  const themeLabel = (last) => (window.PORTFOLIO_THEME ? window.PORTFOLIO_THEME.label(last) : (last ? 'Back to top' : 'Swing to next'));
+  function setShooterLabel(last) { shooterLabel.textContent = themeLabel(last); }
+  window.addEventListener('themechange', () => setShooterLabel(current === SECTIONS.length - 1));
+
   function onScroll() {
     const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
     bar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
@@ -343,7 +347,7 @@
       dots.forEach((a, i) => a.classList.toggle('active', i === idx));
       const last = idx === SECTIONS.length - 1;
       shooter.classList.toggle('is-last', last);
-      shooterLabel.textContent = last ? 'Back to top' : 'Swing to next';
+      setShooterLabel(last);
       shooter.setAttribute('aria-label', last ? 'Back to top' : 'Swipe to next section');
     }
   }
@@ -367,30 +371,69 @@
     return el.id === 'home' ? 0 : Math.max(0, el.getBoundingClientRect().top + window.scrollY - 70);
   }
 
+  // Doom's strike is a jagged bolt of green energy instead of a web strand
+  function boltPath(x1, y1, x2, y2) {
+    const n = 9, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+    let d = `M${x1} ${y1}`;
+    for (let i = 1; i < n; i++) {
+      const t = i / n, j = (Math.random() - 0.5) * 70;
+      d += `L${(x1 + dx * t + nx * j).toFixed(1)} ${(y1 + dy * t + ny * j).toFixed(1)}`;
+    }
+    return d + `L${x2} ${y2}`;
+  }
+
+  const FX = () => window.PORTFOLIO_FX;
+  const themeNow = () => document.documentElement.dataset.theme || 'spider';
+  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+  const done = (a) => a.finished.catch(() => {});
+
   async function swipeTo(el) {
     if (!el || busy) return;
     if (reduceMotion || !wipe.animate) { window.scrollTo({ top: targetTop(el), behavior: 'auto' }); return; }
     busy = true;
+    const theme = themeNow();
     const r = shooter.getBoundingClientRect();
     const x1 = r.left + r.width / 2, y1 = r.top + r.height / 2;
-    const x2 = innerWidth * 0.32, y2 = Math.max(40, innerHeight * 0.14);
-    strand.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
-    strandPath.setAttribute('d', `M${x1} ${y1} Q ${(x1 + x2) / 2 + 40} ${(y1 + y2) / 2 - 90} ${x2} ${y2}`);
-    const len = strandPath.getTotalLength();
-    strandPath.style.strokeDasharray = len;
-    strand.style.opacity = 1;
+    const jump = () => window.scrollTo({ top: targetTop(el), behavior: 'instant' });
     shooter.classList.add('firing');
-    await strandPath.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished;
-    wipe.style.visibility = 'visible';
-    await wipe.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: 340, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }).finished;
-    window.scrollTo({ top: targetTop(el), behavior: 'instant' });
-    await new Promise((res) => setTimeout(res, 60));
-    await wipe.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: 420, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }).finished;
-    wipe.style.visibility = 'hidden';
-    await strand.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished;
-    strand.style.opacity = 0;
-    shooter.classList.remove('firing');
-    busy = false;
+    try {
+      if (theme === 'doom' && FX()) {
+        // Doctor Doom: a bolt of energy strikes, the screen shakes, a jagged blade slashes across
+        const x2 = innerWidth * 0.32, y2 = Math.max(40, innerHeight * 0.14);
+        strand.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+        strandPath.setAttribute('d', boltPath(x1, y1, x2, y2));
+        const len = strandPath.getTotalLength();
+        strandPath.style.strokeDasharray = len; strand.style.opacity = 1;
+        await done(strandPath.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 180, easing: 'steps(6,end)', fill: 'forwards' }));
+        const mainEl = $('#main');
+        if (mainEl && mainEl.animate) mainEl.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-9px,4px)' }, { transform: 'translate(8px,-5px)' }, { transform: 'translate(-5px,-3px)' }, { transform: 'translate(0,0)' }], { duration: 300 });
+        wipe.style.visibility = 'visible'; wipe.style.transform = 'none';
+        await done(wipe.animate([{ clipPath: FX().slashPoly(115, 'right') }, { clipPath: FX().slashPoly(-15, 'right') }], { duration: 380, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }));
+        jump(); await sleep(60);
+        await done(wipe.animate([{ clipPath: FX().slashPoly(115, 'left') }, { clipPath: FX().slashPoly(-15, 'left') }], { duration: 420, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }));
+        wipe.style.visibility = 'hidden'; wipe.style.transform = ''; wipe.getAnimations().forEach((a) => a.cancel());
+        await done(strand.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
+        strand.style.opacity = 0;
+      } else {
+        // Spider-Man: a web strand is shot, then a web-patterned panel swipes across
+        const x2 = innerWidth * 0.32, y2 = Math.max(40, innerHeight * 0.14);
+        strand.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+        strandPath.setAttribute('d', `M${x1} ${y1} Q ${(x1 + x2) / 2 + 40} ${(y1 + y2) / 2 - 90} ${x2} ${y2}`);
+        const len = strandPath.getTotalLength();
+        strandPath.style.strokeDasharray = len; strand.style.opacity = 1;
+        await done(strandPath.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }));
+        wipe.style.visibility = 'visible';
+        await done(wipe.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: 340, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }));
+        jump(); await sleep(60);
+        await done(wipe.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: 420, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }));
+        wipe.style.visibility = 'hidden';
+        await done(strand.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
+        strand.style.opacity = 0;
+      }
+    } finally {
+      shooter.classList.remove('firing');
+      busy = false;
+    }
   }
 
   shooter.addEventListener('click', () => swipeTo(secEls[(current + 1) % secEls.length]));

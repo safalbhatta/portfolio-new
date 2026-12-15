@@ -6,7 +6,7 @@
   var CACHE = 'portfolio_remote_cache';
   function start() {
     var s = document.createElement('script');
-    s.src = 'js/main.js?v=3';
+    s.src = 'js/main.js?v=6';
     document.body.appendChild(s);
   }
   if (!API) return start();
